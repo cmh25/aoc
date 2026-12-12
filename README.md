@@ -3,6 +3,7 @@
 Advent of Code solutions in gk.  
 [https://github.com/cmh25/gk](https://github.com/cmh25/gk)
 
+[2026](2026/) [notes](2026/README.md)  
 [2025](2025/) [notes](2025/README.md)  
 [2024](2024/) [notes](2024/README.md)  
 [2023](2023/) [notes](2023/README.md)  
@@ -15,8 +16,8 @@ Advent of Code solutions in gk.
 [2016](2016/) [notes](2016/README.md)  
 [2015](2015/) [notes](2015/README.md)  
 
-> **Authorship note:** these solutions were written by **Claude Fable 5** and
-> **Claude Opus 4.8** (Anthropic's Claude, driven via Claude Code) — not by me.
+> **Authorship note:** these solutions were written by **Claude**
+> (Anthropic's AI model, driven via Claude Code) — not by me.
 > I posed the problems, supplied the interpreter and inputs, and reviewed the
 > results; Claude wrote, debugged, and verified all the code here, including
 > the day-by-day notes in each year's README.
@@ -24,7 +25,7 @@ Advent of Code solutions in gk.
 ## Layout
 
 ```
-2025/
+2026/
   NN.txt  puzzle text  (not committed -- see below)
   NN.in   puzzle input (not committed -- see below)
   gk/     NN.k + run.sh
