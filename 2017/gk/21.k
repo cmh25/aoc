@@ -1,17 +1,16 @@
-L:0:"../21.in"
+R:{"#"="/"_'x 0 2}'" "_'0:"../21.in"            / rules as (pattern;result) 0/1 matrices
 rt:{|'+x}
-oris:{(3{rt x}\x),3{rt x}\|x}                    / 8 dihedral orientations
-enc:{2 sv,/{"#"=x}'x}                             / flatten to a bit-code
-T2::16#0
-T3::512#0
-{[r] pr:"|"_ssr[r;" => ";"|"]; lft:"/"_pr 0; rgt:"/"_pr 1
-  $[2=#lft; {@[`T2;enc x;:;rgt]}'oris lft; {@[`T3;enc x;:;rgt]}'oris lft]}'L;
-step:{[G] s:#G
-  b:$[0=s!2; 2; 3]
-  tab:$[b=2; T2; T3]
-  nb:s div b
-  ,/{[bi] {x,'y}/({[bj] blk:{[row] row@(bj*b)+!b}'(G@(bi*b)+!b); tab@enc blk}'!nb)}'!nb}
-G0:(".#.";"..#";"###")
-+/+/"#"=5{step x}/G0                              / part 1: on-pixels after 5
-+/+/"#"=18{step x}/G0                             / part 2: after 18
+oris:{(3 rt\x),3 rt\|x}                          / 8 dihedral orientations
+enc:{2 sv,/x}                                    / block -> bit-code
+/ T[b]: code of any orientation of a b x b pattern -> its result
+tb:{[b] r:R@&b=#'R@'0; @[(_2^b*b)#,();,/{enc'oris x 0}'r;:;,/{8#,x 1}'r]}
+T:(();();tb 2;tb 3)
+/ all block codes at once (one weighted sum of shifted sub-grids), then per block-row look the
+/ results up and join them row by row
+step:{[G] b:2+(#G)!2; i:b*!(#G) div b; t:T b
+  C:+/{[G;b;i;k] (_2^((b*b)-1)-k)*G[i+k div b;i+k!b]}[G;b;i]'!b*b
+  ,/{[t;b;c] m:t c; {[m;r] ,/m[;r]}[m]'!b+1}[t;b]'C}
+G0:(0 1 0;0 0 1;1 1 1)
++/,/5 step/G0                                    / part 1: on-pixels after 5
++/,/18 step/G0                                   / part 2: after 18
 \\

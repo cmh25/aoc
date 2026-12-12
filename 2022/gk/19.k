@@ -2,11 +2,15 @@
 ns:{c:(x>"/")&x<":"; t:" "_@[x;&~c;:;" "]; 0$'t@&0<#'t}'0:"../19.in"
 go:{[t;re;bo;g]
  if[g>best; best::g]
- if[best<g+_0.5*t*t-1
+ / bound: even with a new obsidian robot every minute the next geode robot is k minutes off
+ / (re+bo*k+k(k-1)/2 obsidian by then), and at best one more follows every minute after it
+ q:(2*bo 2)-1; h:mx[2]-re 2
+ m:(t-1)-$[h>0; -_-0.5*(sqrt(q*q)+8*h)-q; 0]
+ if[best<g+_0.5*m*m+1
   {[k] sk:$[k<3; ~bo[k]<mx k; 0]
    if[~sk
-    c:CM k; d:c-re
-    w:|/0,{[j] $[d[j]>0; $[0=bo j; 99; (d[j]+bo[j]-1)div bo j]; 0]}'!3
+    c:CM k; d:c-re; z:bo+0=bo                          / wait: ceil(shortfall%robots), 99 with none
+    w:|/(d>0)*(99*0=bo)|(d+z-1)div z
     tn:t-w+1
     if[tn>0
      bo2:bo; g2:g

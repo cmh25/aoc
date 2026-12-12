@@ -5,16 +5,13 @@ knot:{[lens] V::!256; P::0; SK::0
 khbits:{d:{xor/x}'16 16#knot@(ic x),17 31 73 47 23; ,/{(8#2)vs x}'d}    / 128 bits
 G:khbits'({key,"-",$x}'!128)                       / 128x128 grid of 0/1
 +/,/G                                            / part 1: used squares
-/ part 2: connected components (4-adjacency) via union-find over used cells
+/ part 2: connected components (4-adjacency): every pair of used neighbours is an edge; label
+/ each cell with the smallest index in its region by hooking roots and collapsing labels
 F:,/G
-n:16384
-pp::!n
-fnd:{while[~x=pp x; x:pp x]; x}
-uni:{[a;b] if[F[a]&F[b]; ra:fnd a; rb:fnd b; if[~ra=rb; pp[ra]::rb]]}
-r:!128
-{[i] j:!128
-  {[i;j] c:i+128*j
-    if[j<127; uni[c;c+128]]                       / down
-    if[i<127; uni[c;c+1]]}[i;]'j}'r;              / right
-+/{F[x]&x=fnd x}'&F                                / part 2: number of used roots
+n:#F
+a:&F&(1_F,0)&127>(!n)!128                        / used cell with a used cell to its right
+b:&F&128_F,128#0                                 / ... and below
+u:a,b; v:(a+1),b+128
+l:{[l] p:l u; q:l v; {x@x}/@[l;p,q;&;q,p]}/!n
+#?l@&F                                           / part 2: number of regions
 \\

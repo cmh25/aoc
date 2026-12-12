@@ -1,16 +1,17 @@
-C::0$'"/"_/0:"../24.in"                                   / each row [a b]
-m::#C
-bits::*\1j,(m-1)#2j                               / bit value per component
-best::0j
-bl::0 0j                                           / (length; strength) for part 2
-dfs:{[port;used;strg;len]
-  if[strg>best; best::strg]
-  if[(len>*bl)|(len=*bl)&strg>bl 1; bl::(len;strg)]
-  {[i] if[0=used and bits i
-    a:C[i;0]; b:C[i;1]
-    if[(a=port)|b=port
-      dfs[$[a=port;b;a]; used or bits i; strg+a+b; len+1]]]}'!m}
-dfs[0;0j;0j;0];
-best                                              / part 1
-bl 1                                              / part 2
+C:0$"/"_'0:"../24.in"                           / each row [a b]
+a:C[;0]; b:C[;1]
+m:#C
+bit:*\1j,(m-1)#2j                               / bit value per component
+/ grow every bridge by one component at a time: a layer is all bridges of one length, as
+/ vectors (open port; components used, as a bitmask; strength).  component i extends the
+/ bridges that end on one of its ports and have not used it
+ex:{[P;U;S;i] k:&((P=a i)|P=b i)&0=and[U;bit i]; ((a[i]+b i)-P k;or[U k;bit i];(S k)+a[i]+b i)}
+P:,0; U:,0j; S:,0j
+best:0j
+while[#P
+  top:|/S; best|:top
+  r:ex[P;U;S]'!m
+  P:,/r@'0; U:,/r@'1; S:,/r@'2]
+best                                            / part 1: strongest of all
+top                                             / part 2: strongest in the last (longest) layer
 \\

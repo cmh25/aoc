@@ -1,23 +1,18 @@
 pass:*0:"../17.in"
-DIR:"UDLR"; DX:0 0 -1 1; DY:-1 1 0 0
+DX:0 0 -1 1; DY:-1 1 0 0                  / U D L R
 
+/ breadth-first, a whole frontier at a time: rooms X, Y and the paths P that led there.
+/ one md5 call hashes every path; its first four chars are the doors (b..f = open)
+X:,0; Y:,0; P:,""
 sols:()
-frontier:,(0;0;"")
-while[0<#frontier
-  next:()
-  si:0
-  while[si<#frontier
-    st:frontier si; x:st 0; y:st 1; p:st 2
-    open:(4#md5 pass,p) lin "bcdef"       / doors U D L R open?
-    q4:0
-    while[q4<4
-      nx:x+DX q4; ny:y+DY q4
-      if[open[q4]&(~nx<0)&(nx<4)&(~ny<0)&ny<4
-        np:p,DIR q4
-        $[(nx=3)&ny=3; sols:sols,,np; next:next,,(nx;ny;np)]]
-      q4:q4+1]
-    si:si+1]
-  frontier:next]
+while[#P
+  o:(4#'md5 pass,/P)>"a"
+  r:{[o;q] k:&o[;q]; x:X[k]+DX q; y:Y[k]+DY q; i:&(~x<0)&(x<4)&(~y<0)&y<4
+    (x i;y i;P[k i],'"UDLR"q)}[o]'!4
+  X:,/r@'0; Y:,/r@'1; P:,/r@'2
+  v:(X=3)&Y=3                               / paths that reached the vault stop here
+  sols,:P@&v
+  k:&~v; X:X k; Y:Y k; P:P k]
 
 *sols                                     / part 1: shortest (BFS order)
 |/#'sols                                  / part 2: longest path length

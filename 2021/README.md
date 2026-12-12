@@ -37,6 +37,6 @@ your own as `2021/NN.in`.
 | 20 | 9 weighted shifted grids form the enhancement index; infinite background flips each step |
 | 21 | p1 simulated; p2 forward DP over the (pos,score)² state vector with 7 weighted roll outcomes |
 | 22 | p1 cross-product amend paints ±50³; p2 signed intersection cuboids, vectorized per step |
-| 23 | amphipod burrow: memoized min-cost DFS, states as strings interned to dict keys; safe home-moves taken greedily |
+| 23 | amphipod burrow: states as base-5 numbers, every state advanced a layer per move at once (a move is arithmetic on the code), the cheapest per state kept by sort; safe home-moves taken greedily |
 | 24 | MONAD never simulated: per-block constants pair up in a stack, giving digit constraints solved greedily |
 | 25 | both herds move as vectorized flat-grid steps until nothing moves |

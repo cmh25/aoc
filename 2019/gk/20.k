@@ -1,52 +1,30 @@
 L:0:"../20.in"
 w:|/#'L
-L:{x,(w-#x)#" "}'L
 h:#L
-CG:ic'L
-DOT:46
+cc:ic(,/{x,(w-#x)#" "}'L)                    / the map, flat, as char codes
+n:h*w
+op:cc=46
+d:&op
 isL:{(x>64)&x<91}
-sk:{`$"s",$x}
-P::()
-addP:{[lab;dx;dy] o:(dx<3)|(dy<3)|(dx>w-4)|(dy>h-4); P::P,,(lab;dx+w*dy;o)}
-{[y]{[x;y]
-   c:CG[y]@x
-   if[isL c
-     if[$[x<w-1;isL CG[y]@x+1;0]
-        lab:`$(L[y]@x),L[y]@x+1
-        if[$[x>0;DOT=CG[y]@x-1;0]; addP[lab;x-1;y]]
-        if[$[x<w-2;DOT=CG[y]@x+2;0]; addP[lab;x+2;y]]]
-     if[$[y<h-1;isL CG[y+1]@x;0]
-        lab:`$(L[y]@x),L[y+1]@x
-        if[$[y>0;DOT=CG[y-1]@x;0]; addP[lab;x;y-1]]
-        if[$[y<h-2;DOT=CG[y+2]@x;0]; addP[lab;x;y+2]]]]}[;y]'!w}'!h;
-labels:{x 0}'P
-sf:(P@*&labels~\`AA)1
-ef:(P@*&labels~\`ZZ)1
-PP::(h*w)#-1; PO::(h*w)#0
-{[lab] es:P@&labels~\lab; if[1<#es; a:es 0; b:es 1
-   @[`PP;a 1;:;b 1]; @[`PO;a 1;:;a 2]; @[`PP;b 1;:;a 1]; @[`PO;b 1;:;b 2]]}'?labels;
-pass:{DOT=CG[x div w]@x!w}
-HW:h*w
-/ ---- part1 BFS (array queue, head/tail pointers) ----
-DA::HW#-1; @[`DA;sf;:;0]; Q::(HW+8)#0; @[`Q;0;:;sf]; QH::0; QT::1; a1:-1
-while[$[QH<QT;a1<0;0]
-  c:Q QH; QH+:1; d:DA c
-  if[c=ef; a1:d]
-  nb:(1+c;c-1;c+w;c-w); ei:0
-  while[ei<4; n:nb ei; if[$[pass n;(DA n)<0;0]; @[`DA;n;:;d+1]; @[`Q;QT;:;n]; QT+:1]; ei+:1]
-  if[$[(PP c)>-1;(DA PP c)<0;0]; @[`DA;PP c;:;d+1]; @[`Q;QT;:;PP c]; QT+:1]]
-a1
-/ ---- part2 BFS (recursive levels; array queue; level cap) ----
-DI::.(); @[`DI;sk sf;:;0]; Q::300000#0j; @[`Q;0;:;sf]; QH::0; QT::1; a2:-1
-while[$[QH<QT;a2<0;0]
-  s:Q QH; QH+:1; d:DI sk s; cell:s!HW; lev:s div HW
-  if[$[cell=ef;lev=0;0]; a2:d]
-  if[a2<0
-    nb:(1+cell;cell-1;cell+w;cell-w); ei:0
-    while[ei<4; n:nb ei; ns:n+lev*HW; if[$[pass n;(DI sk ns)~nul;0]; @[`DI;sk ns;:;d+1]; @[`Q;QT;:;ns]; QT+:1]; ei+:1]
-    if[(PP cell)>-1
-       nl:$[PO cell; lev-1; lev+1]
-       if[$[nl>-1;nl<40;0]; ns:(PP cell)+nl*HW
-          if[(DI sk ns)~nul; @[`DI;sk ns;:;d+1]; @[`Q;QT;:;ns]; QT+:1]]]]]
-a2
+/ a portal is an open cell with two letters beside it: (first;second) letter offsets, reading order
+pt:{[a;b] m:&isL[cc d+a]&isL cc d+b; (d m;(26*cc[a+d m]-65)+cc[b+d m]-65)}
+P:pt'[(1;-2;w;-2*w);(2;-1;2*w;0-w)]
+c:,/P@'0; c:c@<,/P@'1                        / portal cells by label: AA first, ZZ last, the rest in pairs
+sf:*c; ef:*|c
+c:1_-1_c; q:,/|'(((#c) div 2),2)#c           / q: each paired cell's partner
+PP:@[n#-1;c;:;q]                             / where each portal cell leads
+PO:{[x;y] (x=2)|(x=w-3)|(y=2)|y=h-3}[(!n)!w;(!n) div w]   / on the outer rim?
+dl:(1;-1;w;0-w)
+/ breadth-first over (cell;level) packed as cell+n*level.  part 1 has one level and portals
+/ stay on it; part 2 goes a level deeper through inner portals and back out through outer ones
+/ (never above level 0, and never deeper than there are portal pairs)
+bfs:{[rec] K:$[rec;(#c) div 2;1]; vis:(n*K)#0; f:,sf; vis[f]:1; k:0
+  while[(~vis ef)&0<#f
+    g:,/f+/dl; g:g@&op g!n
+    j:&-1<PP f!n; a:f[j]!n; lv:(f[j] div n)+rec*1-2*PO a
+    i:&(~lv<0)&lv<K
+    f:?g,PP[a i]+n*lv i; f:f@&~vis f; vis[f]:1; k+:1]
+  k}
+bfs 0
+bfs 1
 \\

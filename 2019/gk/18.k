@@ -1,79 +1,40 @@
 G:0:"../18.in"
-CG:ic'G
-h:#G; w:#*G
-cc:,/CG
-P2:1,*\25#2
-bfsFrom:{[sx;sy]
-  vd::(h*w)#-1; rq::(h*w)#0
-  s:sx+w*sy; @[`vd;s;:;0]
-  q:,s; res:()
-  while[#q
-    c:*q; q:1_q
-    nb:(1+c; c-1; c+w; c-w)
-    ei:0
-    while[ei<4
-      nc:nb ei; ch:CG[nc div w]@nc!w
-      if[$[(~ch=35)&(vd nc)<0;1;0]
-         @[`vd;nc;:;1+vd c]
-         @[`rq;nc;:;or[rq c;$[(ch>64)&ch<91; P2 ch-65; 0]]]
-         q:q,nc
-         if[(ch>96)&ch<123; res:res,,(ch-97; vd nc; rq nc)]]
-      ei+:1]]
-  res}
+w:#*G
+cc:ic(,/G)
+n:#cc
 kf:&(cc>96)&cc<123
-kb:(cc kf)-97
-full:+/P2 kb
+kf:kf@<cc kf                                 / key cells, a first
 nk:#kf
-MB:67108864
-HB:16777216; HM:HB-1
-hsh:{a:x; a:xor[a;a div 1024]; a:xor[a;a div 1048576]; and[a;HM]}
-has:{[x] i:hsh x; r:0; c:1; while[c; k:HK i; if[k=x; r:1; c:0]; if[$[c;k<0;0]; c:0]; if[c; i:and[i+1;HM]]]; r}
-add:{[x] i:hsh x; c:1; while[c; k:HK i; if[$[k<0;1;k=x]; c:0]; if[c; i:and[i+1;HM]]]; @[`HK;i;:;x]}
-bfsAt:{bfsFrom[x!w;x div w]}
-setup:{[starts] ns::#starts; b2p::@[26#-1; kb; :; ns+!nk]; EGA::(bfsAt'starts),bfsAt'kf}
-hpush:{[d;s] HD::HD,d; HS::HS,s; i:(#HD)-1; c:1
-  while[c
-    if[i=0; c:0]
-    if[i>0; p:(i-1)div 2
-       if[~HD[p]>HD i; c:0]
-       if[HD[p]>HD i; t:HD p;@[`HD;p;:;HD i];@[`HD;i;:;t]; u:HS p;@[`HS;p;:;HS i];@[`HS;i;:;u]; i:p]]]}
-hpop:{rd:HD 0; rs:HS 0; n:(#HD)-1
-  @[`HD;0;:;HD n]; @[`HS;0;:;HS n]; HD::(-1)_HD; HS::(-1)_HS; n:#HD
-  i:0; c:1
-  while[c
-    l:1+2*i; r:2+2*i; mn:i
-    if[$[l<n;HD[l]<HD mn;0]; mn:l]
-    if[$[r<n;HD[r]<HD mn;0]; mn:r]
-    if[mn=i; c:0]
-    if[~mn=i; t:HD mn;@[`HD;mn;:;HD i];@[`HD;i;:;t]; u:HS mn;@[`HS;mn;:;HS i];@[`HS;i;:;u]; i:mn]]
-  (rd;rs)}
-solve:{[rp]
-  nr:#rp; SH::(0j+MB)*_64^!nr
-  HK::HB#-1j; HD::,0; HS::,+/rp*SH; ans:-1; done:0
-  while[$[#HD;~done;0]
-    r:hpop[]; cd:r 0; cs:r 1
-    if[~has cs
-       add cs
-       mask:cs!MB
-       if[mask=full; ans:cd; done:1]
-       if[~done
-          ps:(cs div SH)!64; ri:0
-          while[ri<nr
-            es:EGA ps ri; ne:#es; ej:0
-            while[ej<ne
-              e:es ej; ej+:1; nb:e 0
-              if[$[and[e 2;mask]=e 2; 0=and[mask;P2 nb]; 0]
-                 ns:(or[mask;P2 nb])+ +/(@[ps;ri;:;b2p nb])*SH
-                 if[~has ns; hpush[cd+e 1; ns]]]]
-            ri+:1]]]]
-  ans}
-si:cc?64
-setup[,si];
-solve(,0)
-sx:si!w; sy:si div w
-setc:{[x;y;v] @[`CG; y; :; @[CG y; x; :; v]]}
-setc[sx;sy;35]; setc[sx-1;sy;35]; setc[sx+1;sy;35]; setc[sx;sy-1;35]; setc[sx;sy+1;35];
-starts:(sx-1)+w*sy-1; starts:starts,(sx+1)+w*sy-1; starts:starts,(sx-1)+w*sy+1; starts:starts,(sx+1)+w*sy+1
-setup[starts];
-solve 0 1 2 3
+P2:*\1,(nk-1)#2
+df:&(cc>64)&cc<91
+cb:@[@[n#0;kf;:;P2];df;:;(P2,0)@(cc kf)?/32+cc df]   / per cell: the key it is, or the key its door needs
+dl:(1;-1;w;0-w)
+/ flood from s; for every key: its distance and the keys needed on the way (door keys, plus keys
+/ lying in between -- those must already be held, which keeps the search from skipping over keys)
+bfs:{[op;s] vd:n#-1; nd:n#0; th:n#0; vd[s]:0; f:,s; k:0
+ while[#f
+  k+:1; g:!0; i:0
+  while[i<4; c:f+dl i; m:&op[c]&0>vd c; c2:c m; vd[c2]:k; nd[c2]:th f m; th[c2]:or[nd c2;cb c2]; g,:c2; i+:1]
+  f:g]
+ (vd kf;nd kf)}
+/ one more key for every state at once: key j is fetched by the robot that owns it, from where
+/ that robot stands, if it is not held yet and everything needed on the way is.  a state is
+/ (keys held; the robots' nodes packed base 32; distance); nodes are the starts, then the keys
+ex:{[M;P;D;j] r:own j; s:(P div sh r)!32; a:j+nk*s; d:Dt a; nd:Nt a
+ k:&(d>0)&(0=and[M;P2 j])&nd=and[nd;M]
+ (or[M k;P2 j];(P k)+((ns+j)-s k)*sh r;(D k)+d k)}
+solve:{[op;st] ns::#st; R:bfs[op]'st,kf; Dt::,/R@'0; Nt::,/R@'1
+ own::*'&'~0>+(ns#R)@'0; sh::*\1,(ns-1)#32
+ M:,0; P:,+/sh*!ns; D:,0
+ do[nk
+  r:ex[M;P;D]'!nk
+  M:,/r@'0; P:,/r@'1; D:,/r@'2
+  o:<D; c:(P o)+1048576j*M o; o:o@<c; c:(P o)+1048576j*M o     / per state keep the shortest:
+  f:o@&1,~(1_c)=-1_c                                            / sort by distance, then stably by state
+  M:M f; P:P f; D:D f]
+ &/D}
+op:~cc=35
+s:cc?64
+solve[op;,s]
+solve[@[op;s+0,dl;:;0];s+(-1-w;1-w;w-1;w+1)]
 \\

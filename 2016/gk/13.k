@@ -1,26 +1,11 @@
 fav:0$*0:"../13.in"
-open:{[x;y] 0=(+/2 vs (x*x)+(3*x)+(2*x*y)+(y*y)+y+fav)!2}
-enc:{(x 0)+256*x 1}
+N:128                                        / a corner of the building big enough for both walks
+x:(!N*N)!N; y:(!N*N) div N
+op:(x<N-1)&0=(+/2 vs (x*x)+(3*x)+(2*x*y)+(y*y)+y+fav)!2   / open = even bit count (last column walled)
 
-nbr:{[p] x:p 0; y:p 1
-  c:((x-1;y);(x+1;y);(x;y-1);(x;y+1))
-  c:c@&{(~x[0]<0)&~x[1]<0}'c
-  c@&{open . x}'c}
-
-start:(1;1); tgt:enc[(31;39)]
-visited:,enc start
-frontier:,start
-dist:0; part1:-1; part2:-1
-while[(part1<0)|part2<0
-  nb:?,/nbr'frontier
-  ks:enc'nb
-  m:~ks lin visited
-  nb:nb@&m; ks:ks@&m
-  dist:dist+1
-  if[(part1<0)&tgt in ks; part1:dist]
-  visited:visited,ks
-  if[dist=50; part2:#visited]
-  frontier:nb]
-part1
-part2
+/ flood from (1;1), a whole frontier per step
+D:(N*N)#-1; f:,1+N; d:0
+while[#f; D[f]:d; d+:1; f:?,/f+/(1;-1;N;0-N); f:f@&(f>-1)&f<N*N; f:f@&op[f]&0>D f]
+D 31+N*39                                    / part 1: steps to (31;39)
++/(D>-1)&D<51                                / part 2: cells within 50 steps
 \\

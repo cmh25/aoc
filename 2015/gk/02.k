@@ -1,5 +1,5 @@
-M:{0$"x"_x}'0:"../02.in"
-S:{x@<x}'M
-+/{(3*x[0]*x 1)+2*(x[1]*x 2)+x[0]*x 2}'S
-+/{(2*x[0]+x 1)+*/x}'S
+s:+{x@<x}'0$"x"_'0:"../02.in"                / each box's sides sorted, as three columns
+a:s 0; b:s 1; c:s 2
++/(3*a*b)+2*(b*c)+a*c
++/(2*a+b)+a*b*c
 \\

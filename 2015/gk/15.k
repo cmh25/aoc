@@ -1,8 +1,10 @@
-L:0:"../15.in"
-P:{_0.0$(" "_ssr[x;",";""])@2 4 6 8 10}'L
-f:{[a] ,/{[a;b] {[a;b;c] (a;b;c;100-(a+b)+c)}[a;b]'!101-a+b}[a]'!101-a}
-C:,/f'!101
-S:{q:+/x*P; (*/0|4#q;q 4)}'C
-|/S[;0]
-|/{$[500=x 1;x 0;0]}'S
+P:{0$(" "_x dv ",")@2 4 6 8 10}'0:"../15.in"   / per ingredient: four properties, then calories
+i:!101*101*101                               / every (a;b;c) in base 101; d is whatever is left of 100
+a:i div 10201; b:(i div 101)!101; c:i!101
+k:&~100<a+b+c
+C:(a k;b k;c k;100-(a+b+c)k)
+Q:{+/C*x}'+P                                 / one row per property, one column per recipe
+s:*/0|4#Q
+|/s
+|/s*500=Q 4
 \\

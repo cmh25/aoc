@@ -17,6 +17,5 @@ muls
 b0:100000+100*0$(*T)2
 c0:b0+17000
 seq:b0+17*!1+(c0-b0)div 17
-comp:{[m] |/0=m!'2+!-1+_sqrt 0.0+m}                / has a divisor -> composite
-+/comp'seq
++/~prime seq
 \\

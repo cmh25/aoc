@@ -18,7 +18,7 @@ m:101741582076661j
 f:compose n
 A:f 0; B:f 1
 Am:mp[A;m;n]
-iv:{mp[x;n-2;n]}
+iv:{modinv[x;n]}
 Bm:mm[mm[B; nm[Am-1;n]; n]; iv nm[A-1;n]; n]
 mm[nm[2020-Bm;n]; iv Am; n]            / card that ends at position 2020
 \\

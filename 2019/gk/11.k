@@ -1,25 +1,29 @@
 / ---- Intcode ----
-pp:{x:","_x; {$[(*x)="-"; 0j-0j$1_x; 0j$x]}'x}   / parse comma prog to longs (signed)
+pp:{0j$","_x}                                 / parse comma prog to longs
 boot:{[p;ins] MEM::p,(16384-#p)#0j; IP::0j; RB::0j; INQ::ins; OUT::(); HALT::0}
-run:{RUN::1
- while[RUN
-  o:MEM IP; op:o!100
-  m1:(o div 100)!10; m2:(o div 1000)!10; m3:(o div 10000)!10
-  a:MEM[IP+1]
-  if[op=99; RUN::0; HALT::1]
-  if[op=3; e:0<#INQ; if[e; @[`MEM;$[m1=2;RB+a;a];:;*INQ]; INQ::1_INQ; IP::IP+2]; if[~e; RUN::0]]
-  if[op=4; OUT::OUT,$[m1=1;a;m1=2;MEM RB+a;MEM a]; IP::IP+2]
-  if[op=9; RB::RB+$[m1=1;a;m1=2;MEM RB+a;MEM a]; IP::IP+2]
-  if[(op=1)|(op=2)|(op=5)|(op=6)|(op=7)|(op=8)
-     b:MEM[IP+2]
-     v1:$[m1=1;a;m1=2;MEM RB+a;MEM a]
-     v2:$[m2=1;b;m2=2;MEM RB+b;MEM b]
-     if[op=5; IP::$[~v1=0;v2;IP+3]]
-     if[op=6; IP::$[v1=0;v2;IP+3]]
-     if[(op=1)|(op=2)|(op=7)|(op=8)
-        d:$[m3=2;RB+MEM[IP+3];MEM[IP+3]]
-        @[`MEM;d;:;$[op=1;v1+v2; op=2;v1*v2; op=7;0j+v1<v2; 0j+v1=v2]]; IP::IP+4]]]
- }
+/ decode once per instruction word w: OP its opcode, LN its length, and KK its address recipe --
+/ a parameter lives at its value (mode 0), in its own slot (mode 1) or at RB+value (mode 2), so
+/ the three addresses are +/(values;slots;RB)*KK w and reads and writes need no mode tests
+IW:!22300
+OP:IW!100
+LN:@[100#1;1+!9;:;4 4 2 2 3 3 4 4 2]
+KK:{[m;u] +(+u&~m=1;+u&m=1;+u&m=2)}[{(IW div x)!10}'100 1000 10000;(!3)<\(LN OP)-1]
+rd:{[a] if[0=#INQ; :0]; MEM[a]::*INQ; INQ::1_INQ; 1}
+/ run until the program halts or wants input that is not there
+run:{ip:IP; rb:RB; out:(); go:1
+ while[go
+  w:MEM ip; i:ip+1 2 3; ad:+/(MEM i;i;rb)*KK w; v:MEM ad; op:OP w; ip+:LN op
+  $[op=1; MEM[ad 2]::(v 0)+v 1
+    op=2; MEM[ad 2]::(v 0)*v 1
+    op=7; MEM[ad 2]::0j+(v 0)<v 1
+    op=8; MEM[ad 2]::0j+(v 0)=v 1
+    op=5; ip:$[v 0;v 1;ip]
+    op=6; ip:$[v 0;ip;v 1]
+    op=9; rb+:v 0
+    op=4; out,:v 0
+    op=3; go:rd ad 0
+    go:0]]
+ IP::ip-(2*op=3)+op=99; RB::rb; OUT::OUT,out; HALT::op=99}
 / ---- day 11 ----
 prog:pp@*0:"../11.in"
 enc:{[x;y](100000j*x+1000)+y+1000}

@@ -1,26 +1,18 @@
 salt:*0:"../14.in"
-MAX:40000
+B:4000
 
-/ first repeated-triple char in a hash, or 0 if none
-trip:{[h] m:((-2_h)=1_-1_h)&(1_-1_h)=2_h; $[|/m; h@*&m; 0]}
+/ key indices among the hashes H (those whose 1000-hash lookahead is complete): the first
+/ triple's char must come up five-in-a-row in one of the next 1000 hashes
+keys:{[H] e:(1_'H)=-1_'H                          / adjacent chars equal
+  t:(-1_'e)&1_'e; p:t?\1; i:&(p<30)&(!#H)<(#H)-1000  / first triple per hash; candidates
+  c:(H i)@'p i
+  f:&,/(-3_'e)&(1_'-2_'e)&(2_'-1_'e)&3_'e; j:f div 28   / every five-run: its hash, its char
+  d:(H j)@'f!28
+  i@&|/{[i;c;j;d] (c=d)&(i<j)&~j>i+1000}[i;c]'[j;d]}
 
-solve:{[HA]
-  keys:()
-  i:0
-  while[((#keys)<64)&i<MAX-1001
-    c:trip HA i
-    if[~c~0
-      j:i+1; found:0
-      while[(j<i+1001)&~found; if[0<#ss[HA j; 5#c]; found:1]; j:j+1]
-      if[found; keys:keys,i]]
-    i:i+1]
-  *|keys}
+/ hash in blocks of B (h maps an index vector to hashes) until 64 keys are certain
+solve:{[h] H:(); k:!0; while[64>#k; H,:h(#H)+!B; k:keys H]; k 63}
 
-/ part 1
-HA1:{md5 salt,$x}'!MAX
-solve HA1
-
-/ part 2: 2016 extra rounds of hashing (2017 total) per index
-HA2:{h:md5 salt,$x; do[2016;h:md5 h]; h}'!MAX
-solve HA2
+solve[{md5 salt,/$x}]                             / part 1
+solve[{2016 md5/md5 salt,/$x}]                    / part 2: 2016 extra rounds per hash
 \\

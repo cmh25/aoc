@@ -32,15 +32,14 @@ pg:{[j] g:L j
   IM,:,im}
 pg'gl;
 n:#U0
-dmv:{[i;t] e:u[i]*dm i
-  $[IM[t;DT i]; 0; WK[t;DT i]; 2*e; e]}
+MU:{[i] (~IM[;DT i])*1+WK[;DT i]}'!n           / MU[i;t]: damage multiplier of i against t (0 1 2)
+/ i picks, among living untargeted enemies, the one it would hurt most (the best multiplier:
+/ its own power is the same against all), then by their effective power, then initiative
 pick:{[i] c:&(u>0)&(TK=0)&~ARM=ARM i
   if[~#c; :0]
-  d:{dmv[i;x]}'c
-  c:c@&d>0
-  d:d@&d>0
-  if[~#c; :0]
-  c:c@&d=|/d
+  m:MU[i;c]
+  if[0=|/m; :0]
+  c:c@&m=|/m
   e:u[c]*dm c
   c:c@&e=|/e
   s:c@*&(INI c)=|/INI c
@@ -50,8 +49,7 @@ hit:{[i] if[u[i]<1; :0]
   t:TG i
   if[t<0; :0]
   if[u[t]<1; :0]
-  k:(dmv[i;t]) div HP t
-  k:k&u t
+  k:((u[i]*dm[i]*MU[i;t]) div HP t)&u t
   u[t]::u[t]-k
   KT::KT+k}
 sim:{[boost]

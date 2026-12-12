@@ -1,11 +1,13 @@
-v:-97+ic *0:"../11.in"
-bads:8 11 14
-inc:{[v] i:7; v[i]+:1; while[v[i]=26; v[i]:0; i:i-1; v[i]+:1]; v}
-fix:{[v] if[|/v lin bads; j:*&v lin bads; v[j]+:1; v[j+1+!7-j]:0]; v}
-valid:{[v] st:|/((1_-1_v)=1+-2_v)&(2_v)=2+-2_v; pr:1<#?v@&(1_v)=-1_v; st&pr}
-nxt:{[v] v:fix inc v; while[~valid v; v:fix inc v]; v}
-v:nxt v
-ci 97+v
-v:nxt v
-ci 97+v
+/ passwords as base-26 numbers; test a block of K successors at once, one digit row per position
+K:20000
+pw:|*\1,7#26j
+dg:{[c] {[c;p] (c div p)!26}[c]'pw}
+/ no i o l; a straight of three; two pairs of different letters (max pair letter > min pair letter)
+ok:{[D] p:(1_D)=-1_D; q:-1_D
+  (~|/(D=8)|(D=11)|D=14)&(|/((1_-1_D)=1+-2_D)&(2_D)=2+-2_D)&(|/(q*p)-~p)>&/(q*p)+99*~p}
+nxt:{[n] r:0; while[~r; c:n+1+!K; g:&ok dg c; $[#g; r:c@*g; n+:K]]; r}
+show:{(ci 97+!26)@,/dg@,x}
+a:nxt 26j sv -97+ic *0:"../11.in"
+show a
+show nxt a
 \\

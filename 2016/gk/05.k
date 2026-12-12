@@ -1,19 +1,21 @@
 id:*0:"../05.in"
+B:200000
 
-/ one scan feeds both parts: pw = 6th chars in order; pw2 = position/value fill
-pw:()
+/ hash B indices at a time and keep the hits (hashes starting 00000), in order.
+/ pw = the 6th char of the first eight hits; pw2 = 7th char placed at the position named by
+/ the 6th, first hit per position wins (non-digit and filled positions are skipped)
+pw:""
 pw2:8#" "
-n:0
 i:0
-while[(8>#pw)|n<8
-  h:md5 id,$i
-  if["00000"~5#h
-    if[8>#pw; pw:pw,h 5]
-    p:h 5
-    if[p in "01234567"
-      d:0$,p
-      if[" "=pw2 d; pw2[d]:h 6; n:n+1]]]
-  i:i+1]
-pw
+while[(8>#pw)|" " in pw2
+  h:md5 id,/$i+!B
+  h:h@&&/"0"=+h[;!5]
+  i+:B
+  if[#h
+    pw,:h[;5]
+    f:("01234567"?/h[;5])?/!8
+    k:&(f<#h)&pw2=" "
+    pw2[k]:(h f k)@'6]]
+8#pw
 pw2
 \\
